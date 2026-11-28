@@ -1,0 +1,165 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Header from '../../../components/Header.astro';
+import Contact from '../../../components/Contact.astro';
+import articles from '../../../data/articles.js';
+
+const a = articles.find((x) => x.slug === 'fibroscan-vs-mr-elastography');
+const url = `https://davidbennettphd.com/articles/${a.slug}/`;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: a.title,
+  description: a.description,
+  datePublished: a.date,
+  dateModified: a.date,
+  mainEntityOfPage: url,
+  image: 'https://davidbennettphd.com/og-image.png',
+  author: { '@type': 'Person', name: 'David Bennett', honorificSuffix: 'PhD', url: 'https://davidbennettphd.com' },
+  about: ['MR elastography', 'Vibration-controlled transient elastography', 'FibroScan', 'Liver fibrosis', 'Clinical trial endpoints'],
+};
+const mre = '/articles/mr-elastography-liver-fibrosis-endpoint/';
+---
+<Layout title={`${a.title} | David Bennett, Ph.D.`} description={a.description} extraJsonLd={ld}>
+  <Header current="articles" />
+  <main id="top">
+    <section class="pagehead">
+      <div class="wrap">
+        <p class="mono"><a href="/articles/">Articles</a></p>
+        <h1 style="max-width:24ch">{a.title}</h1>
+        <p class="byline">David Bennett, Ph.D. · November 28, 2026</p>
+      </div>
+    </section>
+
+    <section style="padding-top:0">
+      <div class="wrap">
+        <article class="prose">
+          <p>Sponsors planning a liver fibrosis study often ask whether FibroScan, the vibration-controlled transient elastography (VCTE) device, can do the job of MR elastography (MRE). It is cheaper, faster and available in many hepatology clinics. Both report liver stiffness in kilopascals. So why not use it?</p>
+          <p><strong>The short answer:</strong> VCTE is not imaging in the traditional sense. It gives one stiffness number from a small column of liver, with no map. It is best used to rule out advanced fibrosis and to screen patients, not to stage fibrosis. MRE maps stiffness across large sections of the liver, is more accurate against biopsy and more repeatable, and is the stronger choice when stiffness is an endpoint.</p>
+          <p>The rest of this article explains why, with the evidence behind each point.</p>
+
+          <h2>What each test actually measures</h2>
+          <p><strong>VCTE measures a small column of liver, without an image.</strong> A probe placed between the ribs sends a 50 Hz mechanical pulse into the liver and tracks how fast the resulting shear wave travels <a class="cite" href="#r3">[3]</a>. The measurement comes from a cylinder about 1 cm wide and 4 cm long, 25 to 65 mm below the skin <a class="cite" href="#r4">[4]</a>. That is at least 100 times more tissue than a biopsy, but the operator never sees a stiffness map of a whole cross-section of the liver, as MRE provides. The result is the median of at least ten single measurements.</p>
+          <p><strong>MRE maps stiffness across large sections of the liver.</strong> An MRI-compatible passive driver placed on the abdomen vibrates the liver. It is powered by pressure waves sent through a plastic tube from an active driver outside the scanner room <a class="cite" href="#r5">[5]</a>. A modified MRI sequence images the shear waves as they travel through the liver. The standard exam acquires four axial slices, typically 10 mm thick, through the widest part of the liver <a class="cite" href="#r5">[5]</a>. Software converts the waves into a stiffness map (an elastogram), and a reader draws regions of interest that avoid vessels, edges and artifacts. MRE samples roughly 5% of the liver <a class="cite" href="#r6">[6]</a>.</p>
+          <p><strong>The kPa numbers are not interchangeable.</strong> Both tests report kilopascals, but they measure different quantities:</p>
+          <ul>
+            <li>VCTE reports Young's modulus, calculated from the shear wave speed as E = 3ρv² <a class="cite" href="#r7">[7]</a>.</li>
+            <li>MRE reports the magnitude of the complex shear modulus, |G*| <a class="cite" href="#r8">[8]</a>, usually measured at 60 Hz.</li>
+          </ul>
+          <p><strong>Why MRE reports only the magnitude.</strong> The shear modulus MRE calculates is a complex number, G* = G′ + iG″. The real part, the storage modulus G′, describes how the tissue stores energy elastically. The imaginary part, the loss modulus G″, describes how much energy it loses to viscous damping. The same number can be written as a magnitude, |G*|, and a phase angle, which reflects the balance of viscous and elastic behavior. (This phase angle is not the same as the MR phase images MRE uses to capture the waves.)</p>
+          <p>Standard liver MRE reports the magnitude, |G*|, which includes both the elastic and viscous contributions <a class="cite" href="#r8">[8</a>, <a class="cite" href="#r21">21]</a>. It is the parameter validated against biopsy and standardized for repeatability. The loss modulus and the related damping ratio are research measures, mostly from 3D MRE. Studies suggest they may reflect inflammation rather than fibrosis, but they are not yet used as trial endpoints <a class="cite" href="#r21">[21]</a>.</p>
+          <p>For soft tissue, Young's modulus is roughly three times the shear modulus, and stiffness also depends on vibration frequency. That is why the same patient can measure about 8 kPa on VCTE and about 3 kPa on MRE. Cutoffs, ranges and percentage changes from one test cannot be applied to the other.</p>
+
+          <h2>Head-to-head accuracy against biopsy</h2>
+          <p>When both tests are done in the same patients and compared with biopsy, MRE is more accurate, and the gap is largest for advanced fibrosis and cirrhosis.</p>
+          <p>The strongest evidence is a pooled analysis of individual patient data from three studies, 230 adults with biopsy-proven fatty liver disease (mean BMI 31.9) <a class="cite" href="#r2">[2]</a>:</p>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>Fibrosis stage detected</th><th>VCTE AUROC</th><th>MRE AUROC</th><th>p</th></tr></thead>
+              <tbody>
+                <tr><td>Any fibrosis (≥F1)</td><td>0.82</td><td>0.87</td><td>0.04</td></tr>
+                <tr><td>Significant (≥F2)</td><td>0.87</td><td>0.92</td><td>0.03</td></tr>
+                <tr><td>Advanced (≥F3)</td><td>0.84</td><td>0.93</td><td>0.001</td></tr>
+                <tr><td>Cirrhosis (F4)</td><td>0.84</td><td>0.94</td><td>0.005</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="caption">AUROC is the area under the ROC curve: 1.0 is a perfect test, 0.5 is a coin toss.</p>
+          <p>The individual studies are less one-sided, and a fair comparison should say so:</p>
+          <ul>
+            <li><strong>Park et al., 2017 (104 patients).</strong> MRE was significantly better at detecting any fibrosis (AUROC 0.82 vs 0.67). At higher stages MRE scored higher, but the differences were not statistically significant in this sample alone <a class="cite" href="#r1">[1]</a>.</li>
+            <li><strong>Imajo et al., 2022 (231 patients, Japan).</strong> MRE, VCTE and 2D shear wave elastography performed similarly for stages 1 to 3. MRE was better for cirrhosis, and its intra- and inter-observer reproducibility was higher than VCTE's <a class="cite" href="#r9">[9]</a>.</li>
+            <li><strong>Caussy et al., 2018 (119 patients).</strong> MRE and VCTE disagreed on fibrosis stage in 43.7% of patients, and obesity was the main factor behind the disagreement <a class="cite" href="#r10">[10]</a>.</li>
+          </ul>
+          <p>The 2024 European guidelines (EASL-EASD-EASO) summarize the evidence the same way: MRE stages fibrosis at least as well as ultrasound elastography and has advantages for advanced fibrosis, but it needs specialized hardware and is available at fewer sites <a class="cite" href="#r11">[11]</a>.</p>
+
+          <h2>Where VCTE fits: ruling out, screening and enrichment</h2>
+          <p>VCTE's real strength is a high negative predictive value: a low reading makes advanced fibrosis unlikely. The 2024 European guidelines use VCTE below 8 kPa to rule out advanced (F3) fibrosis and 12 kPa or above to rule it in, after a first step with the FIB-4 blood score <a class="cite" href="#r11">[11]</a>. USA guidance from AASLD (2023) also uses FIB-4 first, followed by VCTE when FIB-4 is not low, with the same bands: below 8 kPa low risk, 8 to 12 kPa intermediate, above 12 kPa high risk <a class="cite" href="#r12">[12]</a>.</p>
+          <p>In a trial, that strength makes VCTE useful in two closely related ways:</p>
+          <ul>
+            <li><strong>Screening</strong> decides who qualifies. A VCTE cutoff before biopsy reduces the number of patients who undergo a biopsy only to fail screening.</li>
+            <li><strong>Enrichment</strong> deliberately selects patients more likely to show the effect being measured, for example those likely to have F2 to F3 fibrosis.</li>
+          </ul>
+          <p>In liver fibrosis trials, one VCTE cutoff usually serves both purposes. What VCTE is not well suited to is telling F2 from F3, or measuring a modest change in stiffness in an individual patient. Both require more accuracy and precision than a single column of tissue can provide.</p>
+
+          <h2>Practical factors for sponsors</h2>
+          <p>Accuracy is only part of the decision. Site availability, cost, failure rates and repeatability decide what a trial can actually deliver.</p>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>Factor</th><th>VCTE (FibroScan)</th><th>MRE</th></tr></thead>
+              <tbody>
+                <tr><td>Where it's done</td><td>At the bedside, in a hepatology clinic</td><td>In an MRI suite, as part of an MRI exam</td></tr>
+                <tr><td>Availability</td><td>Widely available in hepatology clinics</td><td>Fewer sites; needs MRE hardware and software on the scanner <a class="cite" href="#r11">[11]</a></td></tr>
+                <tr><td>Cost per exam</td><td>Low</td><td>Higher, because it uses MRI scanner time</td></tr>
+                <tr><td>Time</td><td>A few minutes</td><td>A few extra minutes within an MRI exam, with short breath-holds</td></tr>
+                <tr><td>What is sampled</td><td>A cylinder about 1 × 4 cm: at least 100 times a biopsy core, which is about 1/50,000 of the liver, so roughly 1/500 or 0.2% of the liver <a class="cite" href="#r4">[4]</a></td><td>Four 10 mm axial slices, about 5% of the liver <a class="cite" href="#r5">[5</a>, <a class="cite" href="#r6">6]</a></td></tr>
+                <tr><td>Image for quality control</td><td>None; quality is judged from the spread of 10+ readings</td><td>Wave (phase) images and stiffness maps. The technologist can check them in real time while the patient is still in the scanner, and a central reader can review them later</td></tr>
+                <tr><td>Main failure causes</td><td>Obesity and thick tissue between skin and liver; operator inexperience <a class="cite" href="#r13">[13]</a></td><td>High liver iron, especially at 3T (see my <a href={mre}>MRE article</a>)</td></tr>
+                <tr><td>Failure rate</td><td>3.1% failed and a further 15.8% unreliable in 13,369 exams <a class="cite" href="#r13">[13]</a></td><td>3.5% at 1.5T and 15.3% at 3T in a large single-center study; linked to iron overload, BMI, massive ascites and 3T <a class="cite" href="#r20">[20]</a></td></tr>
+                <tr><td>Repeatability</td><td>Same-day wCV 14% in cirrhosis <a class="cite" href="#r14">[14]</a></td><td>Same-day wCV 8% in cirrhosis <a class="cite" href="#r14">[14]</a>; a change of 0.75 kPa or more exceeds measurement error <a class="cite" href="#r15">[15]</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>For obese patients, the XL probe reduces VCTE failures <a class="cite" href="#r1">[1]</a>, and sites should have it. For a multisite trial, the bigger issue is that VCTE results depend on the operator and leave no image for a central reader to review. MRE results can be checked centrally, which is one of the reasons it is easier to standardize across sites.</p>
+
+          <h2>Liver fat: CAP is not a substitute for MRI-PDFF</h2>
+          <p>FibroScan also reports the controlled attenuation parameter (CAP), an estimate of liver fat. It gets less attention than the stiffness reading, but sponsors sometimes ask whether it could replace MRI proton density fat fraction (MRI-PDFF). It cannot.</p>
+          <p>In the same Park study, MRI-PDFF detected any steatosis with an AUROC of 0.99, against 0.85 for CAP. The gap was larger for moderate and severe steatosis (0.90 and 0.92 for PDFF, 0.70 and 0.73 for CAP) <a class="cite" href="#r1">[1]</a>.</p>
+          <p>MRI-PDFF also has a long track record in trials. A meta-analysis of seven studies (346 patients) found that patients with a 30% or greater relative drop in MRI-PDFF were far more likely to have a histologic response: 51% versus 14% <a class="cite" href="#r16">[16]</a>. That threshold is now widely used in early-phase MASH trials. CAP has no comparable record.</p>
+          <p>CAP is a reasonable, cheap way to confirm that a patient has fatty liver at screening. For measuring liver fat as an endpoint, MRI-PDFF remains the standard.</p>
+
+          <h2>Long-term follow-up: an open question</h2>
+          <p>For tracking change over time, the evidence does not yet favor one test over the other. I could not find a study that compared changes in MRE and VCTE against paired biopsies in the same patients.</p>
+          <p>What exists points in two directions:</p>
+          <ul>
+            <li><strong>MRE has the better precision and some histology data.</strong> Its lower measurement variability means smaller true changes can be detected <a class="cite" href="#r14">[14</a>, <a class="cite" href="#r15">15]</a>. In 102 patients with paired biopsies, a 15% rise in MRE stiffness was linked to fibrosis progression (odds ratio 3.56) <a class="cite" href="#r6">[6]</a>. In a phase 2 trial of selonsertib, however, MRE changes predicted fibrosis improvement only weakly (AUROC 0.62) <a class="cite" href="#r17">[17]</a>.</li>
+            <li><strong>VCTE has more outcome data and is further along with FDA.</strong> Changes in VCTE stiffness have been linked to later liver decompensation, and in 2025 FDA accepted a letter of intent for VCTE stiffness as a candidate reasonably likely surrogate endpoint in MASH <a class="cite" href="#r19">[19]</a>. MRE's 2020 letter of intent covers patient selection for enrollment, not an endpoint (see my <a href={mre}>MRE article</a>). The authors of a 2026 review stress that the VCTE acceptance is a procedural first step, not an endorsement <a class="cite" href="#r18">[18]</a>.</li>
+          </ul>
+          <p>The same review concludes that no single test is enough. It describes VCTE as offering reach and links to outcomes, and MRE as offering the precision suited to measuring response <a class="cite" href="#r18">[18]</a>. For now, a trial that tracks stiffness over time should use the same test at every visit and site, and never substitute one test's results for the other's.</p>
+
+          <h2>Choosing between them</h2>
+          <ul>
+            <li><strong>Use VCTE</strong> to screen and enrich: to rule out advanced fibrosis and to reduce biopsy screen failures. It is cheap, fast and already in hepatology clinics.</li>
+            <li><strong>Use MRE</strong> when liver stiffness is an endpoint, or when you need to tell fibrosis stages apart. It is more accurate against biopsy, more repeatable, and leaves images a central reader can check.</li>
+            <li><strong>Use MRI-PDFF, not CAP,</strong> when liver fat is an endpoint.</li>
+            <li><strong>If you use both, keep them separate.</strong> Some sponsors run both to compare them, which is reasonable. Be keenly aware that VCTE and MRE kPa values, cutoffs and percentage changes are not interchangeable, and analyze each on its own scale.</li>
+          </ul>
+          <p>Many trials will use both: VCTE at screening and MRE, with MRI-PDFF from the same exam, at baseline and follow-up.</p>
+
+          <div class="cta-box">
+            <p>If you're deciding how to measure liver stiffness in a study, I'd be glad to talk it through.</p>
+            <a class="pill" href="#contact" data-topic="role">Get in touch</a>
+          </div>
+          <p class="note"><em>Disclosure: I have no financial relationships with Echosens, Resoundant or any other company named in this article. FibroScan is a registered trademark of Echosens. This article is for general information and is not medical or regulatory advice.</em></p>
+
+          <h2>References</h2>
+          <ol class="refs">
+            <li id="r1">Park CC, Nguyen P, Hernandez C, et al. <a href="https://doi.org/10.1053/j.gastro.2016.10.026" target="_blank" rel="noopener">Magnetic resonance elastography vs transient elastography in detection of fibrosis and noninvasive measurement of steatosis in patients with biopsy-proven nonalcoholic fatty liver disease</a>. Gastroenterology, 2017;152(3):598–607.</li>
+            <li id="r2">Hsu C, Caussy C, Imajo K, et al. <a href="https://doi.org/10.1016/j.cgh.2018.05.059" target="_blank" rel="noopener">Magnetic resonance vs transient elastography analysis of patients with nonalcoholic fatty liver disease: a systematic review and pooled analysis of individual participants</a>. Clinical Gastroenterology and Hepatology, 2019;17(4):630–637.</li>
+            <li id="r3">Kennedy P, Wagner M, Castéra L, et al. <a href="https://doi.org/10.1148/radiol.2018170601" target="_blank" rel="noopener">Quantitative elastography methods in liver disease: current evidence and future directions</a>. Radiology, 2018;286(3):738–763.</li>
+            <li id="r4">Wong GL. <a href="https://doi.org/10.1093/gastro/got007" target="_blank" rel="noopener">Update of liver fibrosis and steatosis with transient elastography (Fibroscan)</a>. Gastroenterology Report, 2013;1(1):19–26.</li>
+            <li id="r5">Serai SD, Pepin K, Chen J, et al. <a href="https://doi.org/10.1148/radiol.260974" target="_blank" rel="noopener">Standardizing liver MR elastography: guidelines for reliable stiffness measurement in chronic liver disease</a>. Radiology, 2026;321(1).</li>
+            <li id="r6">Ajmera VH, Liu A, Singh S, et al. <a href="https://doi.org/10.1002/hep.30974" target="_blank" rel="noopener">Clinical utility of an increase in magnetic resonance elastography in predicting fibrosis progression in nonalcoholic fatty liver disease</a>. Hepatology, 2020;71(3).</li>
+            <li id="r7">Mueller S, Sandrin L. <a href="https://doi.org/10.2147/hmer.s7394" target="_blank" rel="noopener">Liver stiffness: a novel parameter for the diagnosis of liver disease</a>. Hepatic Medicine: Evidence and Research, 2010;2:49–67.</li>
+            <li id="r8">QIBA MR Biomarker Committee. <a href="https://qibawiki.rsna.org/index.php/MR_Elastography_of_the_Liver,_Clinically_Feasible_Profile" target="_blank" rel="noopener">MR Elastography of the Liver, Clinically Feasible Profile</a>. RSNA, November 2023.</li>
+            <li id="r9">Imajo K, Honda Y, Kobayashi T, et al. <a href="https://pubmed.ncbi.nlm.nih.gov/33340780/" target="_blank" rel="noopener">Direct comparison of US and MR elastography for staging liver fibrosis in patients with nonalcoholic fatty liver disease</a>. Clinical Gastroenterology and Hepatology, 2022;20(4):908–917.</li>
+            <li id="r10">Caussy C, Chen J, Alquiraish MH, et al. <a href="https://doi.org/10.1016/j.cgh.2017.10.037" target="_blank" rel="noopener">Association between obesity and discordance in fibrosis stage determination by magnetic resonance vs transient elastography in patients with nonalcoholic liver disease</a>. Clinical Gastroenterology and Hepatology, 2018;16(12):1974–1982.</li>
+            <li id="r11">EASL, EASD, EASO. <a href="https://doi.org/10.1159/000539371" target="_blank" rel="noopener">Clinical Practice Guidelines on the management of metabolic dysfunction-associated steatotic liver disease (MASLD)</a>. Obesity Facts, 2024;17(4):374–444 (also Journal of Hepatology, 2024).</li>
+            <li id="r12">Rinella ME, Neuschwander-Tetri BA, Siddiqui MS, et al. <a href="https://doi.org/10.1097/HEP.0000000000000323" target="_blank" rel="noopener">AASLD Practice Guidance on the clinical assessment and management of nonalcoholic fatty liver disease</a>. Hepatology, 2023;77(5):1797–1835.</li>
+            <li id="r13">Castéra L, Foucher J, Bernard PH, et al. <a href="https://doi.org/10.1002/hep.23425" target="_blank" rel="noopener">Pitfalls of liver stiffness measurement: a 5-year prospective study of 13,369 examinations</a>. Hepatology, 2010;51(3):828–835.</li>
+            <li id="r14">Siddiqi H, Huang DQ, Mittal N, et al. <a href="https://doi.org/10.1111/apt.18118" target="_blank" rel="noopener">Repeatability of vibration-controlled transient elastography versus magnetic resonance elastography in patients with cirrhosis: a prospective study</a>. Alimentary Pharmacology &amp; Therapeutics, 2024;60(4):484–491.</li>
+            <li id="r15">Fowler KJ, et al. <a href="https://doi.org/10.1148/radiol.231092" target="_blank" rel="noopener">Repeatability of MRI biomarkers in nonalcoholic fatty liver disease: the NIMBLE consortium</a>. Radiology, 2023;309(1):e231092.</li>
+            <li id="r16">Stine JG, Munaganuru N, Barnard A, et al. <a href="https://pubmed.ncbi.nlm.nih.gov/32882428/" target="_blank" rel="noopener">Change in MRI-PDFF and histologic response in patients with nonalcoholic steatohepatitis: a systematic review and meta-analysis</a>. Clinical Gastroenterology and Hepatology, 2021;19(11):2274–2283.</li>
+            <li id="r17">Jayakumar S, Middleton MS, Lawitz EJ, et al. <a href="https://doi.org/10.1016/j.jhep.2018.09.024" target="_blank" rel="noopener">Longitudinal correlations between MRE, MRI-PDFF, and liver histology in patients with non-alcoholic steatohepatitis: analysis of data from a phase II trial of selonsertib</a>. Journal of Hepatology, 2019;70(1):133–141.</li>
+            <li id="r18">Lee HW, Díaz LA, Wong VWS, et al. <a href="https://doi.org/10.1007/s12072-026-11148-7" target="_blank" rel="noopener">Noninvasive surrogate endpoints in MASH trials: current perspectives and challenges</a>. Hepatology International, 2026.</li>
+            <li id="r19">U.S. Food and Drug Administration. <a href="https://www.fda.gov/drugs/drug-alerts-and-statements/fda-accepts-proposal-reasonably-likely-surrogate-endpoint-mash-all-cause-mortality-or-liver-related" target="_blank" rel="noopener">FDA accepts proposal for reasonably likely surrogate endpoint for MASH all-cause mortality or liver-related events</a>. 2025.</li>
+            <li id="r20">Wagner M, et al. <a href="https://pubs.rsna.org/doi/10.1148/radiol.2016160863" target="_blank" rel="noopener">Technical failure of MR elastography examinations of the liver: experience from a large single-center study</a>. Radiology, 2017;284(2):401–412.</li>
+            <li id="r21">Qu Y, Middleton MS, Loomba R, et al. <a href="https://doi.org/10.1007/s00330-021-07988-6" target="_blank" rel="noopener">Magnetic resonance elastography biomarkers for detection of histologic alterations in nonalcoholic fatty liver disease in the absence of fibrosis</a>. European Radiology, 2021;31(11):8408–8419.</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <Contact title="Choosing a liver stiffness test?" lede="Tell me about the indication, the endpoint and where you are in planning." />
+  </main>
+</Layout>

@@ -56,3 +56,16 @@
 .alist a:hover h2{color:var(--signal)}
 .alist p{color:var(--muted);margin-top:10px;max-width:68ch}
 .prose .note{margin-top:24px;font-size:.95rem}
+.prose .tablewrap{margin:24px 0 0;overflow-x:auto}
+.prose table{width:100%;border-collapse:collapse;font-size:.98rem;line-height:1.5}
+.prose th,.prose td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line);color:var(--muted)}
+.prose th{color:var(--ink);font-weight:600}
+.prose td:first-child{color:var(--ink)}
+.prose .caption{font-size:.95rem}
+.prose sup a,.prose a.cite{text-decoration:none}
+.prose .refs li{scroll-margin-top:96px}
+@media (max-width:600px){
+  .prose table{font-size:.88rem}
+  .prose th,.prose td{padding:10px 6px}
+  .prose th:first-child,.prose td:first-child{padding-left:0}
+}
