@@ -69,3 +69,5 @@
   .prose th,.prose td{padding:10px 6px}
   .prose th:first-child,.prose td:first-child{padding-left:0}
 }
+.prose figure.diagram{margin:2rem 0}
+.prose figure.diagram svg{display:block;max-width:100%;height:auto}

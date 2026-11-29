@@ -1,0 +1,209 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Header from '../../../components/Header.astro';
+import Contact from '../../../components/Contact.astro';
+import articles from '../../../data/articles.js';
+
+const a = articles.find((x) => x.slug === 'ai-liver-segmentation-mri-pdff');
+const url = `https://davidbennettphd.com/articles/${a.slug}/`;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: a.title,
+  description: a.description,
+  datePublished: a.date,
+  dateModified: a.date,
+  mainEntityOfPage: url,
+  image: 'https://davidbennettphd.com/og-image.png',
+  author: { '@type': 'Person', name: 'David Bennett', honorificSuffix: 'PhD', url: 'https://davidbennettphd.com' },
+  about: ['Artificial intelligence in medical imaging', 'Deep learning segmentation', 'MRI-PDFF', 'nnU-Net', 'Clinical trial endpoints'],
+};
+---
+<Layout title={`${a.title} | David Bennett, Ph.D.`} description={a.description} extraJsonLd={ld}>
+  <Header current="articles" />
+  <main id="top">
+    <section class="pagehead">
+      <div class="wrap">
+        <p class="mono"><a href="/articles/">Articles</a></p>
+        <h1 style="max-width:24ch">{a.title}</h1>
+        <p class="byline">David Bennett, Ph.D. · November 29, 2026</p>
+      </div>
+    </section>
+
+    <section style="padding-top:0">
+      <div class="wrap">
+        <article class="prose">
+          <h2>Why AI is arriving in trial image analysis</h2>
+          <p>In my <a href="/articles/metabolic-imaging-clinical-trials/">recent review of metabolic imaging in clinical trials</a>, I noted in passing that deep-learning segmentation can now measure liver fat over the whole liver rather than in a few hand-drawn regions. That deserves more than a sentence. Artificial intelligence is moving from research papers into the image analysis behind trial endpoints, and sponsors are starting to ask whether they can, or should, rely on it.</p>
+          <p>My own hands-on experience with deep learning is modest but real: as part of an applied AI certificate program, I trained a convolutional neural network to differentiate digital microscopy images of malaria-infected cells from uninfected ones. That exercise teaches the same lesson every imaging scientist learns about these models: they are very good at the task they were trained for, on data that looks like their training data, and they give no warning when the data stops looking like that.</p>
+          <p>This article uses MRI proton density fat fraction (MRI-PDFF) in MASH and obesity trials as the worked example. It covers how liver fat is measured today, what AI segmentation adds, the ways it fails, whether you still need phantoms, and what FDA expects when AI produces trial data. It is written for sponsors and clinical teams, with a technical note at the end for imaging scientists.</p>
+
+          <h2>How liver fat is measured today: hand-drawn regions</h2>
+          <p>In most trials, an image analyst places circular regions of interest (ROIs) on the PDFF map and averages them. The common convention is one ROI in each of the nine Couinaud segments of the liver, avoiding vessels, bile ducts, the liver edge and artifacts <a class="cite" href="#r1">[1]</a>. ROIs are often placed on one slice and propagated to neighboring slices, and then a second reader or a radiologist checks them.</p>
+          <p>The method works, and its strengths are easy to overlook:</p>
+          <ul>
+            <li><strong>It is standardized.</strong> Large, multiple ROIs improve repeatability, and a reproducible approach for placing them has been published <a class="cite" href="#r2">[2]</a>. Strategies that sample both lobes evenly are more repeatable than those that do not, and even four well-placed ROIs come close to the nine-ROI value <a class="cite" href="#r1">[1]</a>.</li>
+            <li><strong>A human sees every image.</strong> The analyst who places the ROIs also sees motion, a fat-water swap, a missing slice or an odd-looking liver. That visual check is part of quality control, even when no one writes it down.</li>
+          </ul>
+          <p>Its weaknesses are cost and sampling. Placing and checking nine ROIs per exam takes skilled time, and at hundreds of exams per trial the hours add up. The ROIs also sample only a fraction of the liver, so a different analyst can get a slightly different answer.</p>
+          <p>When I set up a NASH imaging workflow at a CRO in 2016, we used hand-drawn regions. AI segmentation was not yet practical for trial work.</p>
+
+          <h2>What deep-learning segmentation does, and the evidence</h2>
+          <p>A segmentation model outlines the whole liver on every slice, usually from the same multi-echo images used to make the PDFF map. The software then averages PDFF over the outlined liver, typically after removing large vessels and the edges. The models are almost always convolutional neural networks of the U-Net family. nnU-Net, an open-source framework that configures itself for a new segmentation task, has become a common starting point; without manual tuning it beat most existing methods on 23 public segmentation challenges <a class="cite" href="#r3">[3]</a>.</p>
+          <p>The evidence that whole-liver AI segmentation gives the same answer as hand-drawn ROIs is now reasonably strong:</p>
+          <ul>
+            <li><strong>Agreement with manual analysis.</strong> A CNN trained at UC San Diego segmented the liver across MRI and CT, and its PDFF values agreed closely with manual segmentation (95% limits of agreement −0.62% to 0.80%) <a class="cite" href="#r4">[4]</a>.</li>
+            <li><strong>Agreement with biopsy.</strong> In a prospective multicenter study of 165 patients with paired biopsy, whole-liver segmentation and manual ROIs agreed with an intraclass correlation of 0.98 for PDFF, and both classified steatosis equally well (AUC 0.97 vs 0.96). Whole-liver values were slightly higher (median bias 0.5%) with a smaller margin of error <a class="cite" href="#r5">[5]</a>.</li>
+            <li><strong>In a trial setting.</strong> In a longitudinal multicenter trial of 72 patients with NASH, whole-liver PDFF from an automated tool agreed closely with manual ROI values <a class="cite" href="#r6">[6]</a>.</li>
+          </ul>
+          <p>The practical gain is time and consistency: a model gives the same answer every time it sees the same images, and it measures the whole liver rather than a sample. An editorial on the biopsy study noted that the time saved, the main practical benefit, was not actually measured <a class="cite" href="#r7">[7]</a>. That gap matters when sponsors are asked to pay for validation.</p>
+
+          <h2>Where it goes wrong</h2>
+          <p>The agreement figures above come from studies run by experienced groups on well-acquired data. In a multi-site trial, five problems matter most.</p>
+          <p><strong>1. Vessels and other non-liver tissue.</strong> A whole-liver mask can include hepatic and portal veins, bile ducts, the gallbladder edge or the right kidney. For PDFF the effect of vessels is small: in 377 patients, including or excluding major vessels changed PDFF by only about 0.06 percentage points, though excluding them made the values less variable <a class="cite" href="#r8">[8]</a>. The bigger risk is a mask that leaks into neighboring organs or fat outside the liver, which can shift the value much more. Vessels matter more for MRE, where a vessel can appear as a falsely soft spot in the stiffness map.</p>
+          <p><strong>2. Poor image quality.</strong> Breathing motion, ghosting, incomplete breath-holds and fat-water swaps all degrade the PDFF map. A swap, where the software labels fat as water in part of the image, can make a region of fatty liver look nearly fat-free; even a vendor reconstruction needed a configuration change to correct swaps in a multicenter phantom study <a class="cite" href="#r9">[9]</a>. A model will segment a bad image as confidently as a good one. It measures what it is given.</p>
+          <p><strong>3. Non-standardized acquisition.</strong> Models learn the appearance of their training data. When the scanner, vendor, sequence or parameters change, performance can fall sharply: one MRI segmentation network dropped from a Dice score of about 90% on its own vendor's images to about 60% to 70% on another vendor's <a class="cite" href="#r10">[10]</a>. This is the main reason protocols must be locked across sites, and why a model must be validated on data from every vendor, field strength and protocol in the trial.</p>
+          <p><strong>4. The wrong patient at follow-up.</strong> In a trial, a follow-up scan is sometimes from a different person: a mislabeled exam, a site uploading the wrong study, or a scan swapped between subjects. A human reader comparing baseline and follow-up often notices that the liver shape or body habitus has changed. An automated pipeline will not, unless it is built to check. Deep-learning "biometric" methods can match images of the same patient across time <a class="cite" href="#r11">[11]</a>, and simpler checks (liver volume, body size, anatomy compared with baseline) can flag a mismatch for a human to review.</p>
+          <p><strong>5. Failing quietly.</strong> The most important failure is the one nobody sees. A model returns a number for every exam, including the ones it got wrong, and there is no built-in warning. In the UK Biobank, automated quality control that predicted segmentation quality for each case could separate good from failed segmentations with high accuracy <a class="cite" href="#r12">[12]</a>. Trials need the same: automated flags for unusual masks, volumes or values, and a human look at every flagged case and a random sample of the rest.</p>
+
+          <h2>Do we still need phantoms?</h2>
+          <p>Yes. A phantom and an AI model check different things, and one cannot replace the other.</p>
+          <p>A phantom tests the <strong>measurement</strong>: the scanner, the sequence and the reconstruction. A calibrated PDFF phantom has vials of known fat fraction, so a site's scan shows whether its PDFF values are accurate and linear before any patient is enrolled <a class="cite" href="#r9">[9]</a>. A segmentation model tests none of that. It takes the PDFF map as given. If a site's protocol has a T1 bias or its reconstruction swaps fat and water, the model will outline the liver perfectly and report the wrong number.</p>
+          <p>The reverse also holds: a phantom cannot validate the model. A phantom has no liver anatomy, no vessels and no breathing motion, so it says nothing about whether the segmentation is correct. The model has to be validated on patient data that looks like the trial's.</p>
+          <p><strong>Should AI check the phantom scans too?</strong> It can, but it is rarely the best tool. PDFF phantoms have a fixed geometry of vials, so conventional automated analysis (placing ROIs at known positions and comparing values with the reference) is simpler, transparent and easy to validate. Deep learning has been used to automate standard MRI quality assurance with the ACR phantom, performing well on geometric distortion and spatial resolution; the authors found the low-contrast test the most challenging <a class="cite" href="#r13">[13]</a>. For trial site qualification, I would automate phantom analysis with simple, rule-based software, compare every result with the phantom's reference values and preset tolerances, and keep a physicist's sign-off on every pass or fail.</p>
+
+          <h2>Beyond PDFF: MRE and quality control</h2>
+          <p>The same ideas apply to other metabolic imaging endpoints, briefly:</p>
+          <ul>
+            <li><strong>MR elastography.</strong> Measuring stiffness means drawing ROIs inside the region where the shear waves are reliable (the confidence mask), away from vessels and the liver edge. An automated, non-AI method from Mayo Clinic (ALEC) was published in 2016 <a class="cite" href="#r14">[14]</a>. A CNN-based method agreed with manual ROI analysis with an intraclass correlation of 0.98 to 0.99 across scanners and field strengths, and discriminated fibrosis stages as well as manual analysis did <a class="cite" href="#r15">[15]</a>. See also my <a href="/articles/mr-elastography-liver-fibrosis-endpoint/">MRE article</a>.</li>
+            <li><strong>Quality control.</strong> AI can flag motion, missing slices, a fat-water swap or a liver that does not match the baseline scan, and send those cases to a human. This is often the most useful place to start, because a flag that sends a case to a person carries little risk.</li>
+            <li><strong>Body composition.</strong> Segmentation of visceral fat, subcutaneous fat and muscle on whole-body MRI is already automated in commercial services used in obesity trials. The same validation questions apply.</li>
+          </ul>
+
+          <h2>Using AI on trial data: validation and regulators</h2>
+          <p>In January 2025 FDA issued draft guidance on using AI to produce data that supports regulatory decisions about drugs and biologics <a class="cite" href="#r16">[16]</a>. It applies to AI used in clinical trials, and it sets out a risk-based "credibility assessment" with seven steps, starting with the question the model answers and its context of use. Risk depends on two things: how much the model's output influences the decision, and how serious the consequence of a wrong decision would be. In the guidance's own example, model influence is rated high because the model is the sole determinant of the decision. Where a person reviews the model's output, the guidance asks that the performance of the human-AI team be evaluated.</p>
+          <p>The steps below are my own recommendations for an AI model that measures a trial endpoint. They are not taken from the guidance; where a step reflects something the guidance says, I note it.</p>
+          <ul>
+            <li><strong>Lock the model.</strong> Use one fixed version for the whole trial, with its version number recorded. A model that is retrained mid-trial is a different measuring instrument. The guidance asks sponsors to describe how version changes were tracked.</li>
+            <li><strong>Validate it for this trial.</strong> Test it against expert manual analysis on data that matches the trial: the same vendors, field strengths, protocols and patient population, including the hard cases (obesity, iron, motion).</li>
+            <li><strong>Write it into the imaging charter.</strong> Describe the model, its version, its validation, the automated flags and the human review steps, and how disagreements are resolved.</li>
+            <li><strong>Keep a full audit trail.</strong> Every mask, every edit and every value should be stored and traceable, as for any electronic trial record under 21 CFR Part 11 <a class="cite" href="#r17">[17]</a>. Part 11 is a separate regulation; the AI guidance does not discuss it.</li>
+            <li><strong>Plan for change.</strong> If the model must be updated, treat it as a change to the analysis method: revalidate, document, and decide in advance whether earlier exams are reanalyzed. The guidance addresses this under life cycle maintenance: performance should be monitored, and if a change affects performance, some steps of the credibility assessment may need to be repeated.</li>
+            <li><strong>Talk to FDA early.</strong> The draft guidance says FDA strongly encourages early engagement, and an AI-derived primary endpoint is something to raise in a pre-IND or end-of-phase 2 meeting.</li>
+          </ul>
+
+          <h2>My recommendation for sponsors</h2>
+          <p>For now, use AI to support hand-drawn regions, not to replace them, and keep a radiologist over-read.</p>
+          <p>In practice:</p>
+          <ol>
+            <li><strong>Keep the standardized ROI method for the primary PDFF measurement,</strong> placed by trained analysts and over-read by a radiologist.</li>
+            <li><strong>Run a locked, validated AI model alongside it</strong> for whole-liver PDFF. Use it as a supportive or sensitivity analysis, and as a check: a large difference between the two methods on any exam is a reason to look at that exam.</li>
+            <li><strong>Use AI for quality control first.</strong> Flags for poor images, unusual masks and baseline-to-follow-up mismatches carry low risk and catch problems humans miss when tired or rushed.</li>
+            <li><strong>Keep phantoms for site qualification,</strong> analyzed with simple automated software and signed off by a physicist.</li>
+            <li><strong>Plan the transition.</strong> If the model agrees with the ROI method across the trial, that data supports using it as the primary method in the next trial, with FDA agreement.</li>
+          </ol>
+          <figure class="diagram">
+<svg viewBox="0 0 760 786" role="img" aria-label="Recommended PDFF analysis workflow: AI measures and checks; people place the primary regions and sign off" font-family="inherit" style="width:100%;height:auto">
+<defs><marker id="wf-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+<g fill="none" stroke="var(--muted)" stroke-width="1.25">
+<path d="M380 102V128" marker-end="url(#wf-arrow)"/>
+<path d="M380 172V198" marker-end="url(#wf-arrow)"/>
+<path d="M380 242V264" marker-end="url(#wf-arrow)"/>
+<path d="M460 300H530" marker-end="url(#wf-arrow)"/>
+<path d="M630 278V150H510" marker-end="url(#wf-arrow)"/>
+<path d="M380 336V362" marker-end="url(#wf-arrow)"/>
+<path d="M380 364H200V388" marker-end="url(#wf-arrow)"/>
+<path d="M380 364H500V388" marker-end="url(#wf-arrow)"/>
+<path d="M200 432V500H300" marker-end="url(#wf-arrow)"/>
+<path d="M500 432V446H380V464" marker-end="url(#wf-arrow)"/>
+<path d="M460 500H525" marker-end="url(#wf-arrow)"/>
+<path d="M700 470V322" marker-end="url(#wf-arrow)"/>
+<path d="M380 536V608" marker-end="url(#wf-arrow)"/>
+<path d="M630 574V630H510" marker-end="url(#wf-arrow)"/>
+<path d="M380 652V688" marker-end="url(#wf-arrow)"/>
+</g>
+<rect x="250.0" y="58.0" width="260" height="44" rx="8" fill="none" stroke="var(--muted)" stroke-width="1.25"/>
+<text x="380" y="84" text-anchor="middle" font-size="13" fill="var(--ink)">Site qualified with phantom</text>
+<rect x="250.0" y="128.0" width="260" height="44" rx="8" fill="none" stroke="var(--muted)" stroke-width="1.25"/>
+<text x="380" y="154" text-anchor="middle" font-size="13" fill="var(--ink)">Scan at site, locked protocol</text>
+<rect x="250.0" y="198.0" width="260" height="44" rx="8" fill="var(--signal)" fill-opacity="0.12" stroke="var(--signal)" stroke-width="2"/>
+<text x="380" y="224" text-anchor="middle" font-size="13" fill="var(--ink)">Automated quality check (AI)</text>
+<polygon points="300,300 380,264 460,300 380,336" fill="none" stroke="var(--muted)" stroke-width="1.25"/>
+<text x="380" y="304" text-anchor="middle" font-size="13" fill="var(--ink)">Passes QC?</text>
+<rect x="530.0" y="278.0" width="200" height="44" rx="8" fill="none" stroke="var(--muted)" stroke-width="1.25"/>
+<text x="630" y="304" text-anchor="middle" font-size="13" fill="var(--ink)">Site repeats the scan</text>
+<rect x="78.0" y="388.0" width="244" height="44" rx="8" fill="none" stroke="var(--muted)" stroke-width="1.25"/>
+<text x="200" y="414" text-anchor="middle" font-size="13" fill="var(--ink)">Analyst ROIs: primary value</text>
+<rect x="378.0" y="388.0" width="244" height="44" rx="8" fill="var(--signal)" fill-opacity="0.12" stroke="var(--signal)" stroke-width="2"/>
+<text x="500" y="414" text-anchor="middle" font-size="13" fill="var(--ink)">AI whole-liver PDFF: supportive</text>
+<polygon points="300,500 380,464 460,500 380,536" fill="none" stroke="var(--muted)" stroke-width="1.25"/>
+<text x="380" y="504" text-anchor="middle" font-size="13" fill="var(--ink)">Methods agree?</text>
+<rect x="525" y="470" width="210" height="104" rx="8" fill="none" stroke="var(--muted)" stroke-width="1.25"/>
+<text x="541" y="494" text-anchor="start" font-size="13" font-weight="600" fill="var(--ink)">Adjudicator review</text>
+<text x="541" y="512" text-anchor="start" font-size="11.5" fill="var(--ink)">• ROIs wrong: correct them</text>
+<text x="541" y="528" text-anchor="start" font-size="11.5" fill="var(--ink)">• AI wrong: drop AI value</text>
+<text x="541" y="544" text-anchor="start" font-size="11.5" fill="var(--ink)">• Both valid: keep ROI value</text>
+<text x="541" y="560" text-anchor="start" font-size="11.5" fill="var(--ink)">• Images unusable: query site</text>
+<rect x="250.0" y="608.0" width="260" height="44" rx="8" fill="none" stroke="var(--muted)" stroke-width="1.25"/>
+<text x="380" y="634" text-anchor="middle" font-size="13" fill="var(--ink)">Radiologist over-read</text>
+<rect x="250.0" y="688.0" width="260" height="44" rx="8" fill="none" stroke="var(--muted)" stroke-width="1.25"/>
+<text x="380" y="714" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Value locked in trial database</text>
+<text x="495" y="290" text-anchor="middle" font-size="11.5" fill="var(--muted)">no</text>
+<text x="390" y="356" text-anchor="start" font-size="11.5" fill="var(--muted)">yes</text>
+<text x="492" y="490" text-anchor="middle" font-size="11.5" fill="var(--muted)">no</text>
+<text x="390" y="576" text-anchor="start" font-size="11.5" fill="var(--muted)">yes</text>
+<text x="692" y="458" text-anchor="end" font-size="11.5" fill="var(--muted)">images unusable</text>
+<text x="622" y="598" text-anchor="end" font-size="11.5" fill="var(--muted)">corrected or confirmed</text>
+<text x="24" y="762" text-anchor="start" font-size="11.5" fill="var(--muted)">Shaded steps are automated by AI; every other step is done by a person.</text>
+</svg>
+
+            <figcaption class="caption">Recommended PDFF analysis workflow. AI checks every scan and gives a second, whole-liver value; people place the primary regions, review every disagreement and sign off.</figcaption>
+          </figure>
+          <p><strong>When the two methods disagree.</strong> The trigger should be a difference larger than a threshold set in advance in the imaging charter, not a judgment made exam by exam. A senior analyst then adjudicates, looking at both methods side by side: the ROI placement (on a vessel, the edge or an artifact?), the AI mask (leaking outside the liver, or missing part of it?) and the images themselves (a fat-water swap, motion, or a liver that does not match the baseline scan). The outcome decides what happens next. If the ROIs were wrong, they are corrected. If the AI was wrong, its value is excluded for that exam and the failure is logged, which also serves the ongoing performance monitoring the FDA draft guidance expects. If both are valid, the primary ROI value stands and the reason is recorded. If the images are unusable, the exam is not evaluable and the site is queried, with a repeat scan if the visit window allows. Every adjudication is recorded in the audit trail, and only a corrected or confirmed value goes on to the radiologist over-read.</p>
+          <p>The direction is clear: whole-liver AI measurement is more complete and more consistent, and it will become standard. The question for a sponsor today is not whether the model is accurate on average, but whether every one of its failures will be caught before it reaches the database.</p>
+
+          <h2>Technical note for imaging scientists</h2>
+          <p>A few points that matter when validating a liver segmentation model for PDFF:</p>
+          <ul>
+            <li><strong>Judge the endpoint, not the mask.</strong> A Dice score of 0.95 says the outline is good; it does not say the PDFF value is right. Report agreement on PDFF itself (bias and limits of agreement against expert ROIs), and on PDFF change from baseline, which is what the endpoint uses.</li>
+            <li><strong>Erode the mask.</strong> Shrinking the mask a few pixels from the liver edge removes partial-volume voxels and much of the leakage risk at little cost.</li>
+            <li><strong>Exclude vessels deliberately.</strong> Either segment them or threshold them out; then check how much it changes the value in your data <a class="cite" href="#r8">[8]</a>.</li>
+            <li><strong>Test repeatability.</strong> Run the model on same-day repeat scans. Its repeatability should be at least as good as manual analysis, or it adds noise to the endpoint.</li>
+            <li><strong>Test the domain.</strong> Validate per vendor, field strength and protocol, and in the extremes of the trial population (high BMI, high iron, very low and very high fat).</li>
+            <li><strong>Build in failure detection.</strong> Predicted segmentation quality, mask volume checks and ensemble disagreement are all practical ways to flag cases for review <a class="cite" href="#r12">[12]</a>.</li>
+            <li><strong>nnU-Net is a strong baseline</strong> <a class="cite" href="#r3">[3]</a>, but the framework matters less than the training data. Data from the trial's own scanners and sites is what makes a model reliable.</li>
+          </ul>
+
+          <div class="cta-box">
+            <p>If you are considering AI analysis for an imaging endpoint and want a second opinion on validation, I'd be glad to talk it through.</p>
+            <a class="pill" href="#contact" data-topic="role">Get in touch</a>
+          </div>
+          <p class="note"><em>Disclosure: I have no financial relationships with any company named in this article or with any developer of the software discussed. This article is for general information and is not medical or regulatory advice.</em></p>
+
+          <h2>References</h2>
+          <ol class="refs">
+            <li id="r1">Hong CW, Cui JY, Batakis D, et al. <a href="https://doi.org/10.1007/s00261-021-02965-5" target="_blank" rel="noopener">Repeatability and accuracy of various region-of-interest sampling strategies for hepatic MRI proton density fat fraction quantification</a>. Abdom Radiol. 2021;46(7):3105–3116. doi:10.1007/s00261-021-02965-5</li>
+            <li id="r2">Campo CA, Hernando D, Schubert T, Bookwalter CA, Van Pay AJ, Reeder SB. <a href="https://pubmed.ncbi.nlm.nih.gov/28705058/" target="_blank" rel="noopener">Standardized approach for ROI-based measurements of proton density fat fraction and R2* in the liver</a>. AJR Am J Roentgenol. 2017;209(3):592–603.</li>
+            <li id="r3">Isensee F, Jaeger PF, Kohl SAA, Petersen J, Maier-Hein KH. <a href="https://doi.org/10.1038/s41592-020-01008-z" target="_blank" rel="noopener">nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation</a>. Nat Methods. 2021;18(2):203–211. doi:10.1038/s41592-020-01008-z</li>
+            <li id="r4">Wang K, Mamidipalli A, Retson T, et al. <a href="https://doi.org/10.1148/ryai.2019180022" target="_blank" rel="noopener">Automated CT and MRI liver segmentation and biometry using a generalized convolutional neural network</a>. Radiol Artif Intell. 2019;1(2):180022. doi:10.1148/ryai.2019180022</li>
+            <li id="r5">Martí-Aguado D, Jiménez-Pastor A, Alberich-Bayarri Á, et al. <a href="https://doi.org/10.1148/radiol.2021211027" target="_blank" rel="noopener">Automated whole-liver MRI segmentation to assess steatosis and iron quantification in chronic liver disease</a>. Radiology. 2022;302(2):345–354. doi:10.1148/radiol.2021211027</li>
+            <li id="r6">Louie AL, Wang K, Delgado T, et al. <a href="https://archive.ismrm.org/2019/1729.html" target="_blank" rel="noopener">Proton density fat fraction results derived from deep learning auto-segmentation correlate strongly with results obtained by manual analysis</a>. Proc Intl Soc Mag Reson Med. 2019; abstract 1729.</li>
+            <li id="r7">Cunha GM, Fowler KJ. <a href="https://doi.org/10.1148/radiol.2021212306" target="_blank" rel="noopener">Automated liver segmentation for quantitative MRI analysis</a>. Radiology. 2022;302(2):355–356. doi:10.1148/radiol.2021212306</li>
+            <li id="r8">Jimenez-Pastor A, Marti-Aguado D, Pereira B, et al. <a href="https://doi.org/10.1186/s41747-025-00663-1" target="_blank" rel="noopener">Impact of hepatic vessels on whole liver proton density fat fraction and R2* quantification</a>. Eur Radiol Exp. 2026;10:1. doi:10.1186/s41747-025-00663-1</li>
+            <li id="r9">Hu HH, Yokoo T, Bashir MR, et al. <a href="https://doi.org/10.1148/radiol.2021202912" target="_blank" rel="noopener">Linearity and bias of proton density fat fraction as a quantitative imaging biomarker: a multicenter, multiplatform, multivendor phantom study</a>. Radiology. 2021;298(3):640–651. doi:10.1148/radiol.2021202912</li>
+            <li id="r10">Yan W, Huang L, Xia L, et al. <a href="https://doi.org/10.1148/ryai.2020190195" target="_blank" rel="noopener">MRI manufacturer shift and adaptation: increasing the generalizability of deep learning segmentation for MR images acquired with different scanners</a>. Radiol Artif Intell. 2020;2(4):e190195. doi:10.1148/ryai.2020190195</li>
+            <li id="r11">Ueda Y, Morishita J. <a href="https://ir.library.osaka-u.ac.jp/repo/ouka/all/100993/JDigitImaging_36_5_1941.pdf" target="_blank" rel="noopener">Patient identification based on deep metric learning for preventing human errors in follow-up X-ray examinations</a>. J Digit Imaging. 2023;36(5):1941–1953.</li>
+            <li id="r12">Robinson R, Valindria VV, Bai W, et al. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6416857" target="_blank" rel="noopener">Automated quality control in image segmentation: application to the UK Biobank cardiovascular magnetic resonance imaging study</a>. J Cardiovasc Magn Reson. 2019.</li>
+            <li id="r13">Torfeh T, Aouadi S, Yoganathan SA, et al. <a href="https://doi.org/10.1186/s12880-023-01157-5" target="_blank" rel="noopener">Deep learning approaches for automatic quality assurance of magnetic resonance images using ACR phantom</a>. BMC Med Imaging. 2023. doi:10.1186/s12880-023-01157-5</li>
+            <li id="r14">Dzyubak B, Venkatesh SK, Manduca A, Glaser KJ, Ehman RL. <a href="https://doi.org/10.1002/jmri.25072" target="_blank" rel="noopener">Automated liver elasticity calculation for magnetic resonance elastography</a>. J Magn Reson Imaging. 2016;43(5):1055–1063. doi:10.1002/jmri.25072</li>
+            <li id="r15">Cunha GM, Delgado TI, Middleton MS, et al. <a href="https://doi.org/10.2214/AJR.21.27135" target="_blank" rel="noopener">Automated CNN-based analysis versus manual analysis for MR elastography in nonalcoholic fatty liver disease: intermethod agreement and fibrosis stage discriminative performance</a>. AJR Am J Roentgenol. 2022;219(2):224–232. doi:10.2214/AJR.21.27135</li>
+            <li id="r16">US Food and Drug Administration. <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/considerations-use-artificial-intelligence-support-regulatory-decision-making-drug-and-biological" target="_blank" rel="noopener">Considerations for the use of artificial intelligence to support regulatory decision-making for drug and biological products; draft guidance</a>. January 2025.</li>
+            <li id="r17">US Code of Federal Regulations. <a href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11" target="_blank" rel="noopener">21 CFR Part 11: electronic records; electronic signatures</a>.</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <Contact title="Considering AI for an imaging endpoint?" lede="Tell me about the endpoint, the sites and where you are in planning." />
+  </main>
+</Layout>

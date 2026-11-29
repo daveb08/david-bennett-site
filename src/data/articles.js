@@ -1,6 +1,13 @@
 // Published articles, newest first. Each has a page under src/pages/articles/<slug>/.
 export default [
   {
+    slug: 'ai-liver-segmentation-mri-pdff',
+    title: 'AI Liver Segmentation for MRI-PDFF in Clinical Trials: Ready to Replace Hand-Drawn Regions?',
+    description: 'Deep-learning segmentation can measure liver fat over the whole liver in seconds. What the evidence shows, how it fails, whether you still need phantoms, and what FDA expects of AI used on trial data.',
+    date: '2026-11-29',
+    audience: 'For clinical and imaging leads',
+  },
+  {
     slug: 'metabolic-imaging-clinical-trials',
     title: 'MRI-PDFF, MRE and Body Composition MRI in MASH and Obesity Trials (2026)',
     description: 'How MRI-PDFF, MR elastography, cT1 and body-composition MRI are used in MASH, obesity and diabetes clinical trials in 2026, with the key evidence and the numbers that matter.',
