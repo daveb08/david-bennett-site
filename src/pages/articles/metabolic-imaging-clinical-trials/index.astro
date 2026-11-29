@@ -1,0 +1,152 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Header from '../../../components/Header.astro';
+import Contact from '../../../components/Contact.astro';
+import articles from '../../../data/articles.js';
+
+const a = articles.find((x) => x.slug === 'metabolic-imaging-clinical-trials');
+const url = `https://davidbennettphd.com/articles/${a.slug}/`;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: a.title,
+  description: a.description,
+  datePublished: a.date,
+  dateModified: a.date,
+  mainEntityOfPage: url,
+  image: 'https://davidbennettphd.com/og-image.png',
+  author: { '@type': 'Person', name: 'David Bennett', honorificSuffix: 'PhD', url: 'https://davidbennettphd.com' },
+  about: ['MRI-PDFF', 'MR elastography', 'Body composition MRI', 'MASH', 'Obesity', 'Clinical trial endpoints'],
+};
+const mre = '/articles/mr-elastography-liver-fibrosis-endpoint/';
+const fibroscan = '/articles/fibroscan-vs-mr-elastography/';
+---
+<Layout title={`${a.title} | David Bennett, Ph.D.`} description={a.description} extraJsonLd={ld}>
+  <Header current="articles" />
+  <main id="top">
+    <section class="pagehead">
+      <div class="wrap">
+        <p class="mono"><a href="/articles/">Articles</a></p>
+        <h1 style="max-width:24ch">{a.title}</h1>
+        <p class="byline">David Bennett, Ph.D. · November 29, 2026</p>
+      </div>
+    </section>
+
+    <section style="padding-top:0">
+      <div class="wrap">
+        <article class="prose">
+          <h2>From NASH to MASH: a note on names</h2>
+          <p>Older papers, trial registrations and the earlier imaging literature say NAFLD and NASH (nonalcoholic fatty liver disease and nonalcoholic steatohepatitis). In June 2023, a Delphi consensus led by three large international liver associations, with 236 panellists from 56 countries, replaced those terms with MASLD (metabolic dysfunction-associated steatotic liver disease) and MASH (metabolic dysfunction-associated steatohepatitis) <a class="cite" href="#r1">[1]</a>.</p>
+          <p>There were two reasons for the change. The old names defined the disease by what it was not (no significant alcohol use) rather than by its cause, and many panellists felt the words "nonalcoholic" and "fatty" stigmatized patients. The new definition is based on cause: MASLD requires liver steatosis plus at least one of five cardiometabolic risk factors. People with MASLD who also drink moderate amounts of alcohol now fall into a separate category, MetALD.</p>
+          <p>For imaging, nothing changed. The steatosis, inflammation and fibrosis measured in a NASH trial in 2018 are the same ones measured in a MASH trial today, so older imaging evidence still applies. In this article I use MASLD and MASH throughout, except when naming older studies.</p>
+
+          <h2>Metabolic imaging in clinical trials: where things stand in 2026</h2>
+          <p>Two drugs are now approved for MASH. FDA granted accelerated approval to resmetirom (Rezdiffra) in March 2024 and to semaglutide 2.4 mg (Wegovy) in August 2025 <a class="cite" href="#r2">[2]</a>. The European Medicines Agency followed in August 2025 and March 2026 <a class="cite" href="#r3">[3]</a>. Both approvals rested on liver biopsy. Even so, imaging shapes nearly every MASH program long before the pivotal readout. It is used to select patients, choose doses, show that a drug works on its target, and, increasingly, to follow patients whose disease is too advanced for repeat biopsies to be practical.</p>
+          <p>Obesity and diabetes trials have added a second question: when a patient loses 15 or 20% of their body weight, how much of it is fat and how much is muscle? FDA's 2025 draft guidance on weight-reduction drugs asks sponsors to measure body composition <a class="cite" href="#r4">[4]</a>, and MRI can show where fat is lost and what happens to muscle in ways that DXA alone cannot.</p>
+          <p>This article reviews the imaging biomarkers in use today: MRI proton density fat fraction (MRI-PDFF), MR elastography (MRE), multiparametric MRI and cT1, and body-composition MRI. It covers what each one measures, what recent evidence shows, and what it takes to make the numbers reliable across hundreds of sites.</p>
+
+          <h2>MRI-PDFF: the early-phase workhorse</h2>
+          <p>MRI-PDFF is the fraction of the MRI-visible proton signal that comes from fat. It is measured with a multi-echo chemical-shift sequence that separates water from fat and corrects for the effects that bias simpler methods: T2* decay, T1 weighting, and the multiple spectral peaks of fat. Done this way, PDFF is a property of the tissue rather than of the scanner, and it agrees closely across vendors and field strengths <a class="cite" href="#r5">[5]</a>.</p>
+          <p>In MASH trials, PDFF does three jobs:</p>
+          <ul>
+            <li><strong>Enrichment.</strong> A minimum baseline fat fraction confirms that a patient has enough steatosis for a fat-lowering drug to show an effect.</li>
+            <li><strong>Early efficacy.</strong> Liver fat responds within weeks to months, well before fibrosis changes. That makes PDFF one of the earliest readouts of whether a drug is working, across drug classes from thyroid hormone receptor-β agonists to incretins, and a common basis for proof-of-concept and dose selection in early-phase trials <a class="cite" href="#r6">[6]</a>.</li>
+            <li><strong>Predicting histology.</strong> A relative reduction of 30% or more in PDFF is associated with a histologic response on biopsy <a class="cite" href="#r6">[6]</a>. This "MRI-PDFF responder" definition is now a standard secondary endpoint.</li>
+          </ul>
+          <p>PDFF has limits. It measures fat, not inflammation or fibrosis. A drug that lowers fat without touching fibrosis will look good on PDFF and still fail at biopsy, and liver fat often falls as fibrosis advances. PDFF is therefore best used as an early read on whether a drug is working, not as evidence that it will improve outcomes.</p>
+
+          <h2>Fibrosis: MRE, VCTE and the surrogate endpoint question</h2>
+          <p>Fibrosis stage is what predicts liver outcomes, so it is the measurement that matters most for long-term benefit. Two stiffness methods dominate: MR elastography, which images shear waves across large sections of the liver and reports stiffness in kPa, and vibration-controlled transient elastography (VCTE, FibroScan), which measures stiffness along a narrow line beneath the probe. They do not measure the same thing in the same way, and their kPa values are not interchangeable. I compared them in detail in <a href={fibroscan}>FibroScan vs MR elastography</a>.</p>
+          <p>The largest recent validation is the LITMUS Imaging Study, a prospective European study of 357 patients with paired imaging, blood tests and biopsy, published in Nature Medicine in 2026 <a class="cite" href="#r8">[8]</a>. Its findings set realistic expectations:</p>
+          <ul>
+            <li>For advanced fibrosis (F3 or worse), MRE had an AUC of 0.91. For cirrhosis, MRE scored 0.91 and VCTE 0.87 <a class="cite" href="#r8">[8]</a>.</li>
+            <li>For identifying at-risk MASH (MASH with F2 or worse), the target population of most current trials, MRE was the best imaging test at 0.75, but serum markers such as NIS2+ (0.82) tended to do better <a class="cite" href="#r8">[8]</a>.</li>
+          </ul>
+          <p>In other words, stiffness is excellent at staging advanced fibrosis and cirrhosis, and less good at picking out the moderate, active disease that most trials enroll. Screening works best when blood tests, VCTE and MRI are used in sequence rather than any one alone.</p>
+          <p>The regulatory picture is shifting. In August 2025 FDA accepted a Letter of Intent proposing VCTE liver stiffness as a reasonably likely surrogate endpoint for clinical outcomes in non-cirrhotic MASH with F2–F3 fibrosis <a class="cite" href="#r9">[9]</a>. That is the first step in qualification, not an endorsement, but it signals that a non-invasive stiffness endpoint could one day support accelerated approval. Full validation will need standardized methods and prospective evidence that treatment-related changes predict clinical outcomes <a class="cite" href="#r7">[7]</a>. MRE has a strong case for the same role: it samples far more of the liver, its repeatability is well characterized, and it can be acquired in the same exam as PDFF <a class="cite" href="#r10">[10</a>, <a class="cite" href="#r11">11]</a>. MRE is not as far along with FDA, though: its own Letter of Intent, submitted by Resoundant in 2020, covers diagnostic enrichment (selecting patients for trials) rather than an endpoint, as I describe in my <a href={mre}>MRE article</a>. VCTE also has more outcome data behind it.</p>
+          <p>Stiffness matters most in cirrhosis, where repeat biopsies are hard to justify and outcome trials are long. In an open-label study of resmetirom in compensated MASH cirrhosis, mean VCTE stiffness fell by 6.7 kPa from a baseline of about 25 kPa over two years <a class="cite" href="#r12">[12]</a>. Outcome trials in cirrhosis will show whether changes like that predict fewer clinical events. For MRE, the main practical challenge in this population is liver iron, which shortens both T2 and T2* and can cause gradient-echo MRE to fail; spin-echo or echo-planar MRE sequences help. Unlike VCTE, MRE still works in patients with ascites. Site qualification and real-time quality control are essential.</p>
+
+          <h2>Multiparametric MRI and cT1</h2>
+          <p>Iron-corrected T1 (cT1), from Perspectum's LiverMultiScan, combines T1 and T2* mapping to give a measure that rises with inflammation and fibrosis, alongside PDFF from the same exam. It does not need a driver, which makes it easy to add at sites without MRE hardware. Perspectum reports that cT1 has an accepted plan in FDA's Biomarker Qualification Program as a diagnostic enrichment biomarker for NASH trials <a class="cite" href="#r13">[13]</a>. A decrease in cT1 of 80 ms or more has been linked to MASH resolution, with an AUROC of 0.72 <a class="cite" href="#r14">[14]</a>.</p>
+          <p>Where the two have been compared, MRE has done better. In LITMUS, MRE was the best imaging test for at-risk MASH (AUC 0.75), while LiverMultiScan cT1 scored below 0.7 <a class="cite" href="#r8">[8]</a>. A single-center study of 104 patients with paired MRI and biopsy found MRE stiffness better than PDFF and native T1 for identifying at-risk NASH <a class="cite" href="#r15">[15]</a>. (Native T1 is not the same measurement as cT1, so that study does not test cT1 directly.)</p>
+          <p>The practical conclusion is that cT1 is useful for enrichment and as a supporting biomarker, especially where MRE is not available, while MRE remains the stronger measure of fibrosis.</p>
+
+          <h2>Body composition in obesity and diabetes trials</h2>
+          <p>Incretin-based drugs produce weight loss that used to need bariatric surgery, and the question has moved from how much weight is lost to what is lost. FDA's January 2025 draft guidance asks that a representative sample of trial participants have body composition measured at baseline and follow-up "by DXA or a suitable alternative" <a class="cite" href="#r4">[4]</a>. The guidance notes that fat loss has typically made up 60% to 90% of drug-induced weight loss, and it does not treat the usual lean-mass loss as harmful in itself <a class="cite" href="#r16">[16]</a>. Still, analyses of STEP 1 suggest that up to 40% of the weight lost with semaglutide could be lean mass <a class="cite" href="#r17">[17]</a>, and drugs designed to preserve muscle are now tested on exactly this endpoint. In one Phase 2b trial, adding enobosarm to semaglutide reduced lean-mass loss by 71% relative to semaglutide alone, with similar total weight loss <a class="cite" href="#r16">[16]</a>.</p>
+          <p>DXA is the practical default for total fat and lean mass. Its limitation is that "lean mass" includes organs, water and everything else that is not fat or bone, so it cannot say whether skeletal muscle itself is shrinking or simply losing fat and water. MRI can. A single short body-composition MRI exam measures visceral fat, subcutaneous fat, liver fat and the volume and fat content of specific muscles.</p>
+          <p>The SURPASS-3 MRI substudy shows what this adds. In people with type 2 diabetes, tirzepatide reduced thigh muscle volume by about 0.64 L, but muscle fat infiltration fell as well, and the loss of muscle volume was about what would be expected for the amount of weight lost. The investigators described it as an adaptive response rather than a harmful one <a class="cite" href="#r18">[18</a>, <a class="cite" href="#r19">19]</a>. That distinction (smaller but leaner muscle versus true wasting) is the one regulators and clinicians care about, and it is not visible on DXA.</p>
+          <p>The tradeoff is capacity. MRI time is limited and expensive, so body-composition MRI is usually run as a substudy at selected sites, with timepoints and sample size planned when the trial is designed.</p>
+
+          <h2>Making the numbers trustworthy</h2>
+          <p>An imaging endpoint is only as good as its noise floor. In a single-center study, the NIMBLE consortium measured short-term, same-scanner repeatability in adults with fatty liver disease and reported repeatability coefficients of about 1.2–1.6 percentage points for PDFF, 0.75 kPa for 2D MRE and 0.22 L for visceral fat volume <a class="cite" href="#r10">[10]</a>. A change smaller than that in one patient cannot be told apart from measurement error. Across scanners, vendors and field strengths the variability is larger. NIMBLE Study 2.0, now enrolling, is the consortium's next step toward regulatory qualification of these tests <a class="cite" href="#r20">[20]</a>.</p>
+          <p>In a multi-site trial, those numbers hold only if every site acquires the data the same way. In practice that means:</p>
+          <ul>
+            <li><strong>Site qualification</strong> with phantoms and test scans before the first patient. Calibrated PDFF phantoms are available commercially; one from Calimetrix was used in the multicenter, multivendor validation of PDFF accuracy <a class="cite" href="#r5">[5]</a>. Phantoms have also been used to show that MRE stiffness measurements are precise and repeatable across centers, scanners and vendors <a class="cite" href="#r21">[21]</a>, and Calimetrix, Mayo Clinic and Resoundant have developed a combined fat and stiffness phantom for checking PDFF and MRE together <a class="cite" href="#r22">[22]</a>.</li>
+            <li><strong>Locked protocols</strong> for each vendor (most trials work with the three largest: GE, Siemens and Philips), software version and field strength, with changes controlled during the trial.</li>
+            <li><strong>Quality checks while the patient is still on the table</strong>, especially for MRE, where a poor wave image can usually be fixed by repositioning the driver and repeating the scan. This is simpler for VCTE, where each result is the median of at least ten valid measurements and its quality is judged from their spread, so the operator knows before the patient leaves whether the exam is usable.</li>
+            <li><strong>Central quality control</strong> of every scan before analysis, completed within a predefined turnaround time, with clear rules for repeats.</li>
+            <li><strong>Standard analysis rules</strong> for regions of interest, confidence masks and segmentation, with trained readers and a plan for disagreements.</li>
+          </ul>
+          <p>Automation is reducing analysis variability. Deep-learning segmentation can now measure PDFF over the whole liver rather than in a few hand-drawn regions <a class="cite" href="#r23">[23]</a>, and similar methods measure visceral fat and muscle volumes. These tools reduce reader effort and variability, but they still need validation for each sequence and population, and human review of failures.</p>
+
+          <h2>Summary</h2>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>Biomarker</th><th>What it measures</th><th>Best use in trials today</th><th>Main limitation</th></tr></thead>
+              <tbody>
+                <tr><td>MRI-PDFF</td><td>Liver fat fraction</td><td>Enrichment; early efficacy and dose selection; 30% relative reduction as a responder definition</td><td>Measures fat only; not a fibrosis or outcome measure</td></tr>
+                <tr><td>MR elastography</td><td>Liver stiffness across large liver sections</td><td>Fibrosis staging and change; candidate surrogate in cirrhosis</td><td>Needs driver hardware; can fail with heavy liver iron</td></tr>
+                <tr><td>VCTE (FibroScan)</td><td>Stiffness along a narrow line</td><td>Screening and enrichment; FDA LOI accepted as a reasonably likely surrogate</td><td>Small sample of liver; less reliable with obesity or ascites</td></tr>
+                <tr><td>cT1 (LiverMultiScan)</td><td>T1 corrected for iron, tracks inflammation and fibrosis</td><td>Enrichment; supporting biomarker where MRE is not available</td><td>Weaker than MRE for at-risk MASH in head-to-head data</td></tr>
+                <tr><td>Body-composition MRI</td><td>Visceral, subcutaneous and liver fat; muscle volume and fat infiltration</td><td>Obesity and diabetes substudies on what weight is lost</td><td>Scanner capacity and cost; usually a subset of sites</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Takeaways for trial design:</strong></p>
+          <ol>
+            <li>Use PDFF for early decisions and MRE for fibrosis, ideally in the same exam.</li>
+            <li>Screen in sequence (blood tests, then VCTE or MRI) rather than relying on one test; serum markers still identify at-risk MASH as well as or better than imaging.</li>
+            <li>Power imaging endpoints against published repeatability, not just expected group differences.</li>
+            <li>In obesity trials, plan an MRI body-composition substudy early if muscle quality or visceral fat matters to the drug's story; DXA alone cannot answer that.</li>
+            <li>Budget for quality: site qualification, locked protocols and central QC are what make a multi-site imaging endpoint usable.</li>
+          </ol>
+
+          <div class="cta-box">
+            <p>If you are planning imaging endpoints for a metabolic trial and want a second opinion, I'd be glad to talk it through.</p>
+            <a class="pill" href="#contact" data-topic="role">Get in touch</a>
+          </div>
+          <p class="note"><em>Disclosure: I have no financial relationships with Perspectum, Echosens, Resoundant, Calimetrix or any other company named in this article. FibroScan is a registered trademark of Echosens, LiverMultiScan is a registered trademark of Perspectum, Rezdiffra is a registered trademark of Madrigal Pharmaceuticals, and Wegovy is a registered trademark of Novo Nordisk. This article is for general information and is not medical or regulatory advice.</em></p>
+
+          <h2>References</h2>
+          <ol class="refs">
+            <li id="r1">Rinella ME, Lazarus JV, Ratziu V, et al. <a href="https://doi.org/10.1016/j.jhep.2023.06.003" target="_blank" rel="noopener">A multisociety Delphi consensus statement on new fatty liver disease nomenclature</a>. J Hepatol. 2023;79(6):1542–1556. doi:10.1016/j.jhep.2023.06.003</li>
+            <li id="r2">Qasim A, Alataa R, Veena F, Shehi E. <a href="https://doi.org/10.3389/fgstr.2026.1850915" target="_blank" rel="noopener">The new era of MASH pharmacotherapy: a comprehensive review of FDA-approved and emerging agents</a>. Front Gastroenterol. 2026;5:1850915. doi:10.3389/fgstr.2026.1850915</li>
+            <li id="r3">Stefan N, Targher G. <a href="https://doi.org/10.1007/s00125-026-06796-1" target="_blank" rel="noopener">Pharmacological treatment of MASH</a>. Diabetologia. Published online 2026. doi:10.1007/s00125-026-06796-1</li>
+            <li id="r4">US Food and Drug Administration. <a href="https://www.govinfo.gov/content/pkg/FR-2025-01-08/html/2025-00237.htm" target="_blank" rel="noopener">Obesity and overweight: developing drugs and biological products for weight reduction; draft guidance for industry</a>. Notice of availability. Federal Register. January 8, 2025 (FR Doc. 2025-00237).</li>
+            <li id="r5">Hu HH, Yokoo T, Bashir MR, et al. <a href="https://doi.org/10.1148/radiol.2021202912" target="_blank" rel="noopener">Linearity and bias of proton density fat fraction as a quantitative imaging biomarker: a multicenter, multiplatform, multivendor phantom study</a>. Radiology. 2021;298(3):640–651. doi:10.1148/radiol.2021202912</li>
+            <li id="r6">Gul D, Pavlides M. <a href="https://doi.org/10.1007/s11901-025-00711-9" target="_blank" rel="noopener">Imaging biomarkers in metabolic dysfunction associated steatotic liver disease</a>. Curr Hepatol Rep. 2025;24:37. doi:10.1007/s11901-025-00711-9</li>
+            <li id="r7">Lee HW, Díaz LA, et al. <a href="https://doi.org/10.1007/s12072-026-11148-7" target="_blank" rel="noopener">Noninvasive surrogate endpoints in MASH trials: current perspectives and challenges</a>. Hepatol Int. Published online September 13, 2026. doi:10.1007/s12072-026-11148-7</li>
+            <li id="r8">Pavlides M, Vali Y, Mózes FE, et al. <a href="https://doi.org/10.1038/s41591-026-04496-2" target="_blank" rel="noopener">Prospective validation of imaging and serum diagnostic biomarkers of steatohepatitis and fibrosis in MASLD: the LITMUS Imaging Study</a>. Nat Med. Published online July 24, 2026. doi:10.1038/s41591-026-04496-2</li>
+            <li id="r9">US Food and Drug Administration. <a href="https://www.fda.gov/drugs/drug-alerts-and-statements/fda-accepts-proposal-reasonably-likely-surrogate-endpoint-mash-all-cause-mortality-or-liver-related" target="_blank" rel="noopener">FDA accepts proposal for reasonably likely surrogate endpoint for MASH all-cause mortality or liver-related events</a>. Drug alerts and statements. August 27, 2025.</li>
+            <li id="r10">Fowler KJ, Venkatesh SK, Obuchowski N, et al. <a href="https://doi.org/10.1148/radiol.231092" target="_blank" rel="noopener">Repeatability of MRI biomarkers in nonalcoholic fatty liver disease: the NIMBLE consortium</a>. Radiology. 2023;309(1):e231092. doi:10.1148/radiol.231092</li>
+            <li id="r11">Pepin K. <a href="https://www.forumresearch.org/storage/documents/2025/LiverForum18/Session4/2025_pepin_mre_rlse.pdf" target="_blank" rel="noopener">Non-invasive tests for reasonably likely surrogate endpoints: MRE</a>. Presentation at: Liver Forum 18; 2025.</li>
+            <li id="r12"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12879063" target="_blank" rel="noopener">Two-year time course of biomarker and imaging responses in patients with well-compensated MASH cirrhosis treated with resmetirom</a>. Conference summary of AASLD 2025 abstract 0167. Gastroenterol Hepatol (N Y). 2025;21(12 Suppl 11). PMID:41660651</li>
+            <li id="r13">Perspectum. <a href="https://perspectum.com/?p=976" target="_blank" rel="noopener">NAFLD and NASH biomarker qualification in the LITMUS consortium: lessons learned</a>. Company news. Accessed November 29, 2026.</li>
+            <li id="r14">Theocharidou E, Arvanitakis K, et al. <a href="https://doi.org/10.1007/s40265-026-02362-6" target="_blank" rel="noopener">Non-invasive assessment and therapeutic targeting in metabolic dysfunction-associated steatohepatitis (MASH): overcoming the dissonance between drug development and precision medicine</a>. Drugs. 2026;86(10):1619–1643. doi:10.1007/s40265-026-02362-6</li>
+            <li id="r15">Li J, Lu X, Zhu Z, et al. <a href="https://doi.org/10.1097/HEP.0000000000000417" target="_blank" rel="noopener">Head-to-head comparison of magnetic resonance elastography-based liver stiffness, fat fraction, and T1 relaxation time in identifying at-risk NASH</a>. Hepatology. 2023;78(4):1200–1208. doi:10.1097/HEP.0000000000000417</li>
+            <li id="r16">Gores M. <a href="https://www.iqvia.com/locations/emea/blogs/2025/06/beyond-weight-loss" target="_blank" rel="noopener">Beyond weight loss: preserving muscle during pharmacotherapy of obesity</a>. IQVIA blog. July 3, 2025.</li>
+            <li id="r17">von Haehling S, Sato R, Langer H, Khan MS, Coats AJS, Evans W, Heymsfield S, Anker SD. <a href="https://doi.org/10.1002/jcsm.70147" target="_blank" rel="noopener">Muscle loss in obesity therapy as a therapeutic target: trial design and endpoints for regulatory discussions</a>. J Cachexia Sarcopenia Muscle. 2025;16(6):e70147. doi:10.1002/jcsm.70147</li>
+            <li id="r18">Sattar N, Neeland IJ, Dahlqvist Leinhard O, Fernández Landó L, Bray R, Linge J, Rodriguez A. <a href="https://doi.org/10.1016/S2213-8587(25)00027-0" target="_blank" rel="noopener">Tirzepatide and muscle composition changes in people with type 2 diabetes (SURPASS-3 MRI): a post-hoc analysis of a randomised, open-label, parallel-group, phase 3 trial</a>. Lancet Diabetes Endocrinol. 2025;13(6):482–493. doi:10.1016/S2213-8587(25)00027-0</li>
+            <li id="r19">University of Glasgow. <a href="https://www.gla.ac.uk/news/headline_1174557_en.html" target="_blank" rel="noopener">Revealing the impact of tirzepatide treatment on muscle composition in type 2 diabetes</a>. University news. April 30, 2025.</li>
+            <li id="r20">Foundation for the National Institutes of Health. <a href="https://ctv.veeva.com/study/evaluation-of-non-invasive-tests-for-metabolic-liver-disease" target="_blank" rel="noopener">Evaluation of Non-Invasive Tests for Metabolic Liver Disease (NIMBLE Study 2.0)</a>. ClinicalTrials.gov identifier: NCT07122700.</li>
+            <li id="r21">Ozkaya E, Kennedy P, Chen J, et al. <a href="https://doi.org/10.1148/radiol.233136" target="_blank" rel="noopener">Precision and test-retest repeatability of stiffness measurement with MR elastography: a multicenter phantom study</a>. Radiology. 2024;311(2):e233136. doi:10.1148/radiol.233136</li>
+            <li id="r22">Rutkowski DR, do Vale Souza R, Guerrero-González J, et al. <a href="https://archive.ismrm.org/2025/1672.html" target="_blank" rel="noopener">Combined quantitative fat and stiffness phantom for simultaneous CSE-MRI and MRE quality assurance of steatotic liver disease</a>. Proc Intl Soc Mag Reson Med. 2025; abstract 1672.</li>
+            <li id="r23">Wang K, Mamidipalli A, Retson T, et al. <a href="https://doi.org/10.1148/ryai.2019180022" target="_blank" rel="noopener">Automated CT and MRI liver segmentation and biometry using a generalized convolutional neural network</a>. Radiol Artif Intell. 2019;1(2):180022. doi:10.1148/ryai.2019180022</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <Contact title="Planning a metabolic trial?" lede="Tell me about the indication, the endpoints and where you are in planning." />
+  </main>
+</Layout>

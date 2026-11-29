@@ -1,6 +1,13 @@
 // Published articles, newest first. Each has a page under src/pages/articles/<slug>/.
 export default [
   {
+    slug: 'metabolic-imaging-clinical-trials',
+    title: 'MRI-PDFF, MRE and Body Composition MRI in MASH and Obesity Trials (2026)',
+    description: 'How MRI-PDFF, MR elastography, cT1 and body-composition MRI are used in MASH, obesity and diabetes clinical trials in 2026, with the key evidence and the numbers that matter.',
+    date: '2026-11-29',
+    audience: 'For clinical and imaging leads',
+  },
+  {
     slug: 'fibroscan-vs-mr-elastography',
     title: 'FibroScan vs MR Elastography: Choosing a Liver Stiffness Test for Clinical Trials',
     description: 'VCTE (FibroScan) or MR elastography for a liver fibrosis trial? Head-to-head accuracy, why the kPa values differ, repeatability, site practicalities, and CAP vs MRI-PDFF.',
